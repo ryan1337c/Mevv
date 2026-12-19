@@ -3,6 +3,7 @@ import {
   MISSING_IMAGE_PLACEHOLDER_URL,
 } from "./constants";
 import type { ChatMessage, FileWithPreview } from "./types";
+import { escapeHtml } from "@/lib/inputLimits";
 
 export const tierDotColor = (tier: string) =>
   tier === "sonnet"
@@ -84,7 +85,7 @@ export const formatMarkdown = (text: string): string => {
   //   return `<div class="code-block border border-gray-200 dark:border-none rounded-lg overflow-hidden bg-gray-50 dark:bg-codeBgDark"><div class="flex justify-between items-center px-3 py-0.5 border-b border-gray-200 dark:border-slate-600"><span class="text-xs text-gray-600 dark:text-textDark font-medium">${lang}</span><button class="copy-btn dark:bg-codeBgDark dark:text-textDark hover:bg-[#e5e7eb] dark:hover:bg-white/10" data-block-id="${blockId}">Copy</button></div><div class="overflow-x-auto"><pre class="p-4"><code id="${blockId}" class="text-sm font-mono text-gray-800 dark:text-textDark">${escapeHtml(code.trim())}</code></pre></div></div>`;
   // });
 
-  let processedText = text;
+  let processedText = escapeHtml(text);
 
   processedText = processedText
     .replace(/^#{6} (.*$)/gm, '<h6 class="text-sm font-medium mb-1 mt-3">$1</h6>')
