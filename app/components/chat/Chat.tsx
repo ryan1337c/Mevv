@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import SpeechRecognitionModal from "@/app/components/SpeechRecognitionModal";
 import TemporaryErrorToast from "@/app/components/shared/TemporaryErrorToast";
 import { useAuth } from "@/app/context/AuthContext";
+import { GPT_6_LUNA_MODEL } from "@/lib/chatModels";
 import {
   MAX_IMAGE_PROMPT_LENGTH,
   lengthError,
@@ -47,7 +48,7 @@ export default function Chat({
     applyContextTooLongError,
   } = useCreditUsage(tier, setChatHistory);
 
-  const [selectedModel, setSelectedModel] = useState("gpt-4o");
+  const [selectedModel, setSelectedModel] = useState(GPT_6_LUNA_MODEL);
   const [selectedTool, setSelectedTool] = useState("reasoning");
   const [panelError, setPanelError] = useState<{
     message: string;

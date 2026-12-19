@@ -1,8 +1,20 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 import formidable, { errors as formidableErrors } from "formidable";
 import fs from "fs";
 import pdf from "pdf-parse";
+import {
+    extractAnthropicText,
+    toAnthropicMessages,
+} from "@/lib/chat/anthropicChat";
+import {
+    CHAT_HAIKU_MAX_TOKENS,
+    CLAUDE_HAIKU_5_5_MODEL,
+    DEEPSEEK_API_MODEL,
+    DEEPSEEK_CHAT_MODEL_ID,
+    GPT_6_LUNA_MODEL,
+} from "@/lib/chatModels";
 import { getEffectiveTier, requireUser } from "@/lib/requireUser";
 import {
     InputLimitError,
@@ -52,6 +64,10 @@ const openaiClient = new OpenAI({
 const deepseekClient = new OpenAI({
     apiKey: process.env.DEEPSEEK_API_KEY,
     baseURL: "https://api.deepseek.com/v1",
+});
+
+const anthropicClient = new Anthropic({
+    apiKey: process.env.ANTHROPIC_API_KEY,
 });
 
 const parseForm = (req: NextApiRequest): Promise<{ fields: formidable.Fields; files: formidable.Files }> => {
@@ -136,24 +152,30 @@ export default async function handler(
             }
         }
 
-        // Select client and model
-        let activeClient: OpenAI;
-        let modelToUse: string;
+        // Select client and model. Chat IDs for GPT and Haiku are the provider model IDs.
+        let activeClient: OpenAI | null = null;
+        let modelToUse: string | null = null;
+        const useHaiku = modelId === CLAUDE_HAIKU_5_5_MODEL;
 
-        if (modelId.includes('deep-seek')) {
+        if (modelId === DEEPSEEK_CHAT_MODEL_ID) {
             if (!process.env.DEEPSEEK_API_KEY) {
                 throw new Error("DeepSeek API key not configured.");
             }
             activeClient = deepseekClient;
-            modelToUse = "deepseek-v4-flash";
-        } else {
+            modelToUse = DEEPSEEK_API_MODEL;
+        } else if (modelId === GPT_6_LUNA_MODEL) {
             if (!process.env.OPENAI_API_KEY) {
                 throw new Error("OpenAI API key not configured.");
             }
             activeClient = openaiClient;
-            modelToUse = modelId === "gpt-4o" || modelId === "claude-sonnet-4" 
-                ? "gpt-4o-mini" 
-                : "gpt-4o-mini";
+            modelToUse = GPT_6_LUNA_MODEL;
+        } else if (useHaiku) {
+            if (!process.env.ANTHROPIC_API_KEY) {
+                throw new Error("Anthropic API key not configured.");
+            }
+            modelToUse = CLAUDE_HAIKU_5_5_MODEL;
+        } else {
+            return res.status(400).json({ error: "Unknown model." });
         }
 
         // Check if there are uploaded files
@@ -229,13 +251,22 @@ export default async function handler(
             textParts: extractChatTextParts([current]),
         });
         
-        // Make API call
-        const chatCompletion = await activeClient.chat.completions.create({
-            model: modelToUse,
-            messages: windowed,
-        });
+        let response: string | null | undefined;
+        if (useHaiku) {
+            const chatCompletion = await anthropicClient.messages.create({
+                model: CLAUDE_HAIKU_5_5_MODEL,
+                max_tokens: CHAT_HAIKU_MAX_TOKENS,
+                messages: toAnthropicMessages(windowed),
+            });
+            response = extractAnthropicText(chatCompletion);
+        } else {
+            const chatCompletion = await activeClient!.chat.completions.create({
+                model: modelToUse!,
+                messages: windowed,
+            });
+            response = chatCompletion.choices[0].message.content;
+        }
 
-        const response = chatCompletion.choices[0].message.content;
         const cleanText = response?.replace(/[\u2B00-\u2BFF]/g, '');
         
         return res.status(200).json({ response: cleanText ?? "" });

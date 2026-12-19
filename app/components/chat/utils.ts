@@ -3,12 +3,13 @@ import {
   MISSING_IMAGE_PLACEHOLDER_URL,
 } from "./constants";
 import type { ChatMessage, FileWithPreview } from "./types";
+import { GPT_6_LUNA_MODEL } from "@/lib/chatModels";
 import { escapeHtml } from "@/lib/inputLimits";
 
 export const tierDotColor = (tier: string) =>
-  tier === "sonnet"
+  tier === "haiku"
     ? "bg-orange-500"
-    : tier === "gpt4"
+    : tier === "luna"
       ? "bg-green-500"
       : tier === "deepseek"
         ? "bg-blue-500"
@@ -27,7 +28,7 @@ export const getUnsupportedRequestReason = (
     if (filesToUpload.length > 0) {
       return "As of now, we do not support image generation with uploads";
     }
-    if (selectedModel !== "gpt-4o") {
+    if (selectedModel !== GPT_6_LUNA_MODEL) {
       return `As of now, we do not support image generation with ${selectedModel}`;
     }
   }

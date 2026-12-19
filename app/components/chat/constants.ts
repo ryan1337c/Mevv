@@ -1,3 +1,9 @@
+import {
+  CLAUDE_HAIKU_5_5_MODEL,
+  DEEPSEEK_CHAT_MODEL_ID,
+  GPT_6_LUNA_MODEL,
+} from "@/lib/chatModels";
+
 import type { ChatModel } from "./types";
 
 export const GENERATED_IMAGE_CONTENT = "Here is the generated image:";
@@ -6,19 +12,19 @@ export const TEXTAREA_MAX_HEIGHT = 200;
 
 export const MODELS: ChatModel[] = [
   {
-    id: "gpt-4o",
-    name: "GPT-4o",
-    description: "OpenAI's most capable multimodal model",
-    tier: "gpt4",
+    id: GPT_6_LUNA_MODEL,
+    name: "GPT-6 Luna",
+    description: "OpenAI's efficient multimodal model",
+    tier: "luna",
   },
   {
-    id: "claude-sonnet-4",
-    name: "Claude Sonnet 4",
-    description: "Smart, efficient model for everyday use",
-    tier: "sonnet",
+    id: CLAUDE_HAIKU_5_5_MODEL,
+    name: "Claude Haiku 5.5",
+    description: "Fast, efficient model for everyday use",
+    tier: "haiku",
   },
   {
-    id: "deep-seek",
+    id: DEEPSEEK_CHAT_MODEL_ID,
     name: "DeepSeek v4 Flash",
     description: "Most capable model for complex tasks",
     tier: "deepseek",

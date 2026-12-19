@@ -53,7 +53,7 @@ Before getting started, ensure you have:
 - npm
 - A [Supabase](https://supabase.com/) project
 - OpenAI and/or DeepSeek API keys
-- An [Anthropic](https://console.anthropic.com/) API key (resume tailoring)
+- An [Anthropic](https://console.anthropic.com/) API key (Claude Haiku 5.5 chat and resume tailoring)
 - A pdflatex compile host, or a local TeX Live / MiKTeX install (see below)
 
 ### Setup
@@ -95,7 +95,7 @@ Before getting started, ensure you have:
 
    Google OAuth and email credentials are only required for their corresponding features.
 
-   Resume tailoring calls Claude Sonnet 5, then compiles Jake’s Resume LaTeX with pdflatex. Vercel serverless cannot ship TeX Live, so production must set `LATEX_COMPILE_URL` to a [latex-on-http](https://github.com/YtoTech/latex-on-http) compatible host (origin is enough; the app appends `/builds/sync`). Locally you can run that container and point `LATEX_COMPILE_URL` at `http://localhost:8080`, or set `LATEX_BIN` to a `pdflatex` binary instead.
+   Resume tailoring calls Claude Sonnet 5.5, then compiles Jake’s Resume LaTeX with pdflatex. Vercel serverless cannot ship TeX Live, so production must set `LATEX_COMPILE_URL` to a [latex-on-http](https://github.com/YtoTech/latex-on-http) compatible host (origin is enough; the app appends `/builds/sync`). Locally you can run that container and point `LATEX_COMPILE_URL` at `http://localhost:8080`, or set `LATEX_BIN` to a `pdflatex` binary instead.
 
    Resume content is PII. A public compile host sees the full document, so do not use a shared/public latex-on-http instance in production. Run a small TeX Live container you control and set `LATEX_COMPILE_URL` to that host.
 
@@ -130,13 +130,14 @@ npm start
 Developed by [Ryan Chen](https://github.com/ryan1337c).
 ### APIs and AI Models
 - [OpenAI](https://openai.com/)
-  - GPT-4o Mini — general chat and file analysis
+  - GPT-6 Luna (`gpt-6-luna`) — general chat and file analysis
   - GPT-5.1 — quiz and flashcard generation
   - DALL·E 3 — image generation
 - [DeepSeek](https://www.deepseek.com/)
-  - DeepSeek Chat — general chat and reasoning
-- [Anthropic](https://www.anthropic.com/claude/sonnet)
-  - Claude Sonnet 5 — resume tailoring (Jake’s Resume LaTeX)
+  - DeepSeek v4 Flash (`deepseek-v4-flash`) — general chat and reasoning
+- [Anthropic](https://www.anthropic.com/claude)
+  - Claude Haiku 5.5 (`claude-haiku-5-5`) — general chat and file analysis
+  - Claude Sonnet 5.5 (`claude-sonnet-5-5`) — resume tailoring (Jake’s Resume LaTeX)
 ### Technologies
 Built with Next.js, React, Tailwind CSS, and Supabase.
 

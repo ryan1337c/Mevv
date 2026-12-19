@@ -3,6 +3,11 @@
 import { useState } from "react";
 import { Ban, Check, ChevronDown } from "lucide-react";
 
+import {
+  CLAUDE_HAIKU_5_5_MODEL,
+  DEEPSEEK_CHAT_MODEL_ID,
+} from "@/lib/chatModels";
+
 import { MODELS } from "../constants";
 import type { ChatModel } from "../types";
 import { tierDotColor } from "../utils";
@@ -26,8 +31,8 @@ export function ModelSelector({
   const selectedModelData = MODELS.find((model) => model.id === selectedModel);
   const modelDisabledForImage =
     selectedTool === "image" &&
-    (selectedModelData?.id === "deep-seek" ||
-      selectedModelData?.id === "claude-sonnet-4");
+    (selectedModelData?.id === DEEPSEEK_CHAT_MODEL_ID ||
+      selectedModelData?.id === CLAUDE_HAIKU_5_5_MODEL);
 
   return (
     <div className="relative inline-block text-left">
