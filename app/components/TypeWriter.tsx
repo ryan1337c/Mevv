@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { InlineMath, BlockMath } from 'react-katex';
 
+import { ChatCodeBlock } from '@/app/components/chat/components/ChatCodeBlock';
+
 export type ContentSegment = {
   type: 'text' | 'math' | 'code';
   content: string;
@@ -18,12 +20,23 @@ interface TypeWriter {
   formatMarkdown: (text: string) => string;
 }
 
+const FENCE_PATTERN = /```([^\n`]*)\n([\s\S]*?)```/;
+
+export function parseFence(fence: string): { language: string; code: string } {
+  const codeMatch = fence.match(FENCE_PATTERN);
+  const language = codeMatch?.[1]?.trim().split(/\s+/)[0] || 'text';
+  return {
+    language,
+    code: codeMatch?.[2]?.trim() || '',
+  };
+}
+
 // Exported: parse content into segments (code blocks, math, text)
 export const parseContentSegments = (content: string): ContentSegment[] => {
   const segments: ContentSegment[] = [];
   
   // Combined regex for math and code blocks
-  const combinedRegex = /(```[\w]*\n[\s\S]*?```|\\\[[\s\S]*?\\\]|\\\(.*?\\\)|\$\$[\s\S]*?\$\$|\$[^\$\n]+?\$)/g;
+  const combinedRegex = /(```[^\n`]*\n[\s\S]*?```|\\\[[\s\S]*?\\\]|\\\(.*?\\\)|\$\$[\s\S]*?\$\$|\$[^\$\n]+?\$)/g;
   
   let lastIndex = 0;
   let match;
@@ -41,11 +54,11 @@ export const parseContentSegments = (content: string): ContentSegment[] => {
     
     // Check if it's a code block
     if (matchedContent.startsWith('```')) {
-      const codeMatch = matchedContent.match(/```(\w+)?\n([\s\S]*?)```/);
+      const { language } = parseFence(matchedContent);
       segments.push({
         type: 'code',
         content: matchedContent,
-        language: codeMatch?.[1] || 'text'
+        language
       });
     }
     // Check if it's block math
@@ -86,26 +99,13 @@ export function renderContentSegments(
 ): React.ReactNode {
   return segments.map((segment, index) => {
     if (segment.type === 'code') {
-      const codeMatch = segment.content.match(/```(\w+)?\n([\s\S]*?)```/);
-      const language = codeMatch?.[1] || 'text';
-      const code = codeMatch?.[2]?.trim() || '';
-      const blockId = `code-${index}-${Date.now()}`;
+      const { language, code } = parseFence(segment.content);
       return (
-        <div key={`code-${index}`} className="code-block border border-gray-200 dark:border-none rounded-lg overflow-hidden bg-gray-50 dark:bg-codeBgDark my-2">
-          <div className="flex justify-between items-center px-3 py-0.5 border-b border-gray-200 dark:border-slate-600">
-            <span className="text-xs text-gray-600 dark:text-textDark font-medium">{language}</span>
-            <button type="button" className="copy-btn dark:bg-codeBgDark dark:text-textDark hover:bg-[#e5e7eb] dark:hover:bg-white/10" data-block-id={blockId}>
-              Copy
-            </button>
-          </div>
-          <div className="overflow-x-auto">
-            <pre className="p-4">
-              <code id={blockId} className="text-sm font-mono text-gray-800 dark:text-textDark">
-                {code}
-              </code>
-            </pre>
-          </div>
-        </div>
+        <ChatCodeBlock
+          key={`code-${index}`}
+          language={language}
+          code={code}
+        />
       );
     }
     if (segment.type === 'math') {
@@ -311,27 +311,14 @@ const TypeWriter: React.FC<TypeWriter> = ({
   // Render the segments
   const renderSegment = (segment: {type: 'text' | 'math' | 'code', content: string, isBlock?: boolean, language?: string}, index: number) => {
     if (segment.type === 'code') {
-      const codeMatch = segment.content.match(/```(\w+)?\n([\s\S]*?)```/);
-      const language = codeMatch?.[1] || 'text';
-      const code = codeMatch?.[2]?.trim() || '';
-      const blockId = `code-${index}-${Date.now()}`;
-      
+      const { language, code } = parseFence(segment.content);
+
       return (
-        <div key={`code-${index}`} className="code-block border border-gray-200 dark:border-none rounded-lg overflow-hidden bg-gray-50 dark:bg-codeBgDark my-2">
-          <div className="flex justify-between items-center px-3 py-0.5 border-b border-gray-200 dark:border-slate-600">
-            <span className="text-xs text-gray-600 dark:text-textDark font-medium">{language}</span>
-            <button className="copy-btn dark:bg-codeBgDark dark:text-textDark hover:bg-[#e5e7eb] dark:hover:bg-white/10" data-block-id={blockId}>
-              Copy
-            </button>
-          </div>
-          <div className="overflow-x-auto">
-            <pre className="p-4">
-              <code id={blockId} className="text-sm font-mono text-gray-800 dark:text-textDark">
-                {code}
-              </code>
-            </pre>
-          </div>
-        </div>
+        <ChatCodeBlock
+          key={`code-${index}`}
+          language={language}
+          code={code}
+        />
       );
     }
     
