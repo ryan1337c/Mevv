@@ -2,6 +2,7 @@ import {
   CLAUDE_HAIKU_5_5_MODEL,
   DEEPSEEK_CHAT_MODEL_ID,
   GPT_6_LUNA_MODEL,
+  GPT_6_LUNA_NAME,
 } from "@/lib/chatModels";
 
 import type { ChatModel } from "./types";
@@ -13,7 +14,7 @@ export const TEXTAREA_MAX_HEIGHT = 200;
 export const MODELS: ChatModel[] = [
   {
     id: GPT_6_LUNA_MODEL,
-    name: "GPT-6 Luna",
+    name: GPT_6_LUNA_NAME,
     description: "OpenAI's efficient multimodal model",
     tier: "luna",
   },

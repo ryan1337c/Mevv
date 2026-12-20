@@ -1,8 +1,10 @@
 import OpenAI from "openai";
 
+import { GPT_6_LUNA_MODEL } from "@/lib/chatModels";
+
 import type { QuizAiClient } from "./generateQuiz";
 
-const QUIZ_MODEL = "gpt-5.1";
+const QUIZ_MODEL = GPT_6_LUNA_MODEL;
 
 export function createOpenAiQuizClient(
   openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY }),

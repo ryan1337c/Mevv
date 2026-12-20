@@ -130,8 +130,7 @@ npm start
 Developed by [Ryan Chen](https://github.com/ryan1337c).
 ### APIs and AI Models
 - [OpenAI](https://openai.com/)
-  - GPT-6 Luna (`gpt-6-luna`) — general chat and file analysis
-  - GPT-5.1 — quiz and flashcard generation
+  - GPT-6 Luna (`gpt-6-luna`) — general chat, file analysis, quiz and flashcard generation
   - DALL·E 3 — image generation
 - [DeepSeek](https://www.deepseek.com/)
   - DeepSeek v4 Flash (`deepseek-v4-flash`) — general chat and reasoning

@@ -2,6 +2,7 @@
 
 import { ClipboardList, NotebookText, PenLine, type LucideIcon } from "lucide-react";
 
+import { GPT_6_LUNA_NAME } from "@/lib/chatModels";
 import {
   GENERATION_SOURCE_KINDS,
   type GenerationSourceKind,
@@ -44,9 +45,14 @@ export default function GenerationSourcePicker({
 }: GenerationSourcePickerProps) {
   return (
     <div className="space-y-2">
-      <span className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
-        Generation Source
-      </span>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+          Generation Source
+        </span>
+        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          {GPT_6_LUNA_NAME}
+        </span>
+      </div>
       <div
         role="radiogroup"
         aria-label="Generation Source"

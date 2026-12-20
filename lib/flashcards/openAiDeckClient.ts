@@ -1,8 +1,10 @@
 import OpenAI from "openai";
 
+import { GPT_6_LUNA_MODEL } from "@/lib/chatModels";
+
 import type { DeckAiClient } from "./generateDeck";
 
-const DECK_MODEL = "gpt-5.1";
+const DECK_MODEL = GPT_6_LUNA_MODEL;
 
 export function createOpenAiDeckClient(
   openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY }),
