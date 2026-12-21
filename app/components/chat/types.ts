@@ -5,7 +5,16 @@ export type MessageImage = {
   public_url: string;
   storage_path: string;
   order_index: number;
+  file_name?: string | null;
+  mime_type?: string | null;
+  file_size?: number | null;
 };
+
+export function isPdfAttachment(file: MessageImage): boolean {
+  if (file.mime_type === "application/pdf") return true;
+  if (file.file_name?.toLowerCase().endsWith(".pdf")) return true;
+  return (file.storage_path ?? "").toLowerCase().endsWith(".pdf");
+}
 
 export interface ChatMessage {
   role: string;

@@ -144,6 +144,9 @@ export function useChatSend(params: UseChatSendParams) {
           public_url: file.preview,
           storage_path: "",
           order_index: index,
+          file_name: file.name,
+          mime_type: file.type || null,
+          file_size: file.size,
         }));
 
         const userMessage: ChatMessage = {

@@ -2,36 +2,45 @@
 
 import chatStyles from "@/app/components/chatBubble.module.css";
 import { memo } from "react";
-import type { ChatMessage } from "../types";
+import { isPdfAttachment, type ChatMessage, type MessageImage } from "../types";
+import { PdfFileCard } from "./PdfFileCard";
 
 type UserMessageProps = {
   chatMessage: ChatMessage;
+  onOpenPdf?: (file: MessageImage) => void;
 };
 
-function UserMessageInner({ chatMessage }: UserMessageProps) {
-  const hasImages =
+function UserMessageInner({ chatMessage, onOpenPdf }: UserMessageProps) {
+  const hasAttachments =
     chatMessage.imagesData && chatMessage.imagesData.length > 0;
+  const hasText = Boolean(chatMessage.content && chatMessage.content.trim());
 
   return (
-    <div className="flex justify-end w-full mb-4">
-      <div
-        className={`max-w-[70%] md:max-w-[500px] w-fit text-sm text-left rounded-lg p-3 bg-gray-200 dark:bg-userChatBg dark:text-textDark break-words ${chatStyles.talkBubbleUser}`}
-      >
-        {hasImages && (
-          <div className="flex flex-wrap gap-2 mb-2">
-            {chatMessage.imagesData?.map((image, i) => (
+    <div className="flex flex-col items-end gap-2 w-full mb-4">
+      {hasAttachments && (
+        <div className="flex flex-col items-end gap-2 max-w-[70%] md:max-w-[500px]">
+          {chatMessage.imagesData?.map((image, i) =>
+            isPdfAttachment(image) ? (
+              <PdfFileCard key={i} file={image} onOpen={onOpenPdf} />
+            ) : (
               <img
                 key={i}
                 src={image.public_url}
                 alt="User upload"
-                className="w-full h-auto max-h-80 rounded-md object-contain"
+                className="w-auto max-w-full h-auto max-h-80 rounded-2xl object-contain"
               />
-            ))}
-          </div>
-        )}
+            ),
+          )}
+        </div>
+      )}
 
-        <div className="whitespace-pre-wrap">{chatMessage.content}</div>
-      </div>
+      {hasText && (
+        <div
+          className={`max-w-[70%] md:max-w-[500px] w-fit text-sm text-left rounded-lg p-3 bg-gray-200 dark:bg-userChatBg dark:text-textDark break-words ${chatStyles.talkBubbleUser}`}
+        >
+          <div className="whitespace-pre-wrap">{chatMessage.content}</div>
+        </div>
+      )}
     </div>
   );
 }

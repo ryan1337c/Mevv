@@ -12,6 +12,8 @@ import {
 } from "@/lib/inputLimits";
 
 import { ChatComposer } from "./components/ChatComposer";
+import { PdfViewerPanel } from "./components/PdfViewerPanel";
+import { usePdfPreview } from "./PdfPreviewContext";
 import { EmptyChatState } from "./components/EmptyChatState";
 import { MessageList } from "./components/MessageList";
 import { useChatHistory } from "./hooks/useChatHistory";
@@ -22,7 +24,7 @@ import { useCreditUsage } from "./hooks/useCreditUsage";
 import { useDictation } from "./hooks/useDictation";
 import { useFileAttachments } from "./hooks/useFileAttachments";
 import { useTextareaAutoResize } from "./hooks/useTextareaAutoResize";
-import type { ChatProps } from "./types";
+import type { ChatProps, MessageImage } from "./types";
 
 export default function Chat({
   setRecents,
@@ -50,6 +52,26 @@ export default function Chat({
 
   const [selectedModel, setSelectedModel] = useState(GPT_6_LUNA_MODEL);
   const [selectedTool, setSelectedTool] = useState("reasoning");
+  const { selectedPdfState, isPdfExpanded, openPdf, closePdf } =
+    usePdfPreview();
+  const selectedPdf =
+    selectedPdfState && selectedPdfState.chatId === currChatId
+      ? selectedPdfState.pdf
+      : null;
+
+  const handleOpenPdf = useCallback(
+    (file: MessageImage) => {
+      if (!file.public_url) return;
+      openPdf(currChatId, {
+        url: file.public_url,
+        fileName: file.file_name || "PDF document",
+        fileSize: file.file_size ?? null,
+      });
+    },
+    [currChatId, openPdf],
+  );
+
+  const handleClosePdf = closePdf;
   const [panelError, setPanelError] = useState<{
     message: string;
     id: number;
@@ -187,7 +209,13 @@ export default function Chat({
       {chatHistory.length === 0 && chatMode === "new chat" ? (
         <EmptyChatState>{composer}</EmptyChatState>
       ) : (
-        <div className="w-full flex flex-col flex-1 min-h-0 animate-fade-in-sm">
+        <div className="w-full flex flex-1 min-h-0 animate-fade-in-sm">
+        <div
+          className={
+            "flex flex-col flex-1 min-w-0 min-h-0" +
+            (selectedPdf && isPdfExpanded ? " md:hidden" : "")
+          }
+        >
           <div className="relative flex-1 min-h-0">
             <div className="absolute inset-0 overflow-hidden">
               <div
@@ -201,12 +229,21 @@ export default function Chat({
                   messagesEndRef={messagesEndRef}
                   isAutoScrollRef={isAutoScroll}
                   onTypingComplete={handleTypingComplete}
+                  onOpenPdf={handleOpenPdf}
                 />
               </div>
             </div>
           </div>
           <div className="w-full sticky bottom-0 z-10 bg-white dark:bg-chatDark flex-shrink-0">
             {composer}
+          </div>
+        </div>
+        </div>
+      )}
+      {selectedPdf && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 md:hidden">
+          <div className="h-full w-full overflow-hidden rounded-2xl shadow-xl">
+            <PdfViewerPanel key={selectedPdf.url} pdf={selectedPdf} onClose={handleClosePdf} />
           </div>
         </div>
       )}

@@ -80,13 +80,23 @@ export function useTextGeneration({
       let uploadedImages: MessageImage[] = [];
       if (filesToUpload.length > 0) {
         const blobUrls = filesToUpload.map((f) => f.preview);
-        const imageData = await publicServices.uploadImages(blobUrls);
+        const imageData = await publicServices.uploadImages(
+          blobUrls,
+          filesToUpload.map((f) => ({
+            fileName: f.name,
+            mimeType: f.type,
+            fileSize: f.size,
+          })),
+        );
 
         uploadedImages = imageData.map((image, index) => ({
           id: "",
           public_url: image.publicUrl,
           storage_path: image.storagePath,
           order_index: index,
+          file_name: filesToUpload[index]?.name ?? null,
+          mime_type: filesToUpload[index]?.type || image.mimeType || null,
+          file_size: filesToUpload[index]?.size ?? null,
         }));
       }
 

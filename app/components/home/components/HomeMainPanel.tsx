@@ -2,6 +2,14 @@
 
 import { Menu, Pencil } from "lucide-react";
 
+import {
+  PdfViewerPanel,
+} from "@/app/components/chat/components/PdfViewerPanel";
+import {
+  PdfPreviewProvider,
+  usePdfPreview,
+} from "@/app/components/chat/PdfPreviewContext";
+
 import Chat from "@/app/components/chat";
 import ChatsView from "@/app/components/ChatsView";
 import FlashcardsView from "@/app/components/flashcards-view";
@@ -9,7 +17,7 @@ import QuizView from "@/app/components/QuizView";
 import ResumeBuild from "@/app/components/resume-build";
 
 import type { RecentChat } from "../types";
-import { memo } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 
 type HomeMainPanelProps = {
   chatMode: string;
@@ -29,7 +37,48 @@ type HomeMainPanelProps = {
   onDelete: (id: string) => void;
 };
 
-function HomeMainPanel({
+function ChatTitle({ title }: { title: string }) {
+  const titleRef = useRef<HTMLSpanElement>(null);
+  const [isTruncated, setIsTruncated] = useState(false);
+
+  useEffect(() => {
+    const element = titleRef.current;
+    if (!element) return;
+    const checkTruncation = () => {
+      setIsTruncated(element.scrollWidth > element.clientWidth);
+    };
+    checkTruncation();
+    const observer = new ResizeObserver(checkTruncation);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [title]);
+
+  return (
+    <span className="group/title relative min-w-0">
+      <span ref={titleRef} className="block truncate">
+        {title}
+      </span>
+      {isTruncated && (
+        <span
+          role="tooltip"
+          className="pointer-events-none absolute left-0 top-full z-40 mt-2 max-w-[min(20rem,80vw)] break-words rounded-md bg-gray-900 px-2 py-1 text-xs font-normal text-white opacity-0 shadow-md transition-opacity group-hover/title:opacity-100 dark:bg-gray-100 dark:text-gray-900"
+        >
+          {title}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function HomeMainPanel(props: HomeMainPanelProps) {
+  return (
+    <PdfPreviewProvider>
+      <HomeMainPanelContent {...props} />
+    </PdfPreviewProvider>
+  );
+}
+
+function HomeMainPanelContent({
   chatMode,
   isProcessing,
   setIsProcessing,
@@ -46,8 +95,26 @@ function HomeMainPanel({
   onSelectChat,
   onDelete,
 }: HomeMainPanelProps) {
+  const { selectedPdfState, isPdfExpanded, closePdf, togglePdfExpand } =
+    usePdfPreview();
+  const isChatView =
+    chatMode !== "chats" &&
+    chatMode !== "resume" &&
+    chatMode !== "quiz" &&
+    chatMode !== "flashcards";
+  const selectedPdf =
+    isChatView && selectedPdfState && selectedPdfState.chatId === currChatId
+      ? selectedPdfState.pdf
+      : null;
+  const isPdfFullView = Boolean(selectedPdf) && isPdfExpanded;
+
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-white dark:bg-chatDark transition-transform duration-300 ease-in-out z-10">
+    <div className="flex-1 flex min-w-0 bg-white dark:bg-chatDark transition-transform duration-300 ease-in-out z-10">
+    <div
+      className={
+        "flex flex-1 flex-col min-w-0" + (isPdfFullView ? " md:hidden" : "")
+      }
+    >
       <header
         className={`flex-shrink-0 flex items-center p-4 relative z-30 ${chatMode !== "recents" ? "md:hidden" : ""}`}
       >
@@ -61,13 +128,13 @@ function HomeMainPanel({
         </div>
 
         {chatMode === "recents" && (
-          <div className="flex-1 flex items-center animate-fade-in-sm min-w-0 max-w-[33.33%]">
+          <div className="flex-1 flex items-center animate-fade-in-sm min-w-0">
             <button
               disabled={isProcessing}
               onClick={() => onOpenRenameModal()}
-              className="flex items-center gap-2 text-lg w-full font-semibold text-gray-800 dark:text-textDark truncate group disabled:cursor-not-allowed"
+              className="flex min-w-0 max-w-full items-center gap-2 text-lg font-semibold text-gray-800 dark:text-textDark group disabled:cursor-not-allowed"
             >
-              <span className="truncate min-w-0">{currentChatTitle}</span>
+              <ChatTitle title={currentChatTitle} />
               <Pencil
                 size={16}
                 className="text-gray-400 opacity-100 transition-opacity flex-shrink-0"
@@ -116,6 +183,23 @@ function HomeMainPanel({
           onClick={() => setOpenMenuId(null)}
         ></div>
       )}
+    </div>
+    {selectedPdf && (
+      <aside
+        className={
+          "hidden md:flex md:flex-shrink-0 border-l border-gray-200 dark:border-white/10" +
+          (isPdfExpanded ? " md:w-full md:border-l-0" : " md:w-1/2")
+        }
+      >
+        <PdfViewerPanel
+          key={selectedPdf.url}
+          pdf={selectedPdf}
+          onClose={closePdf}
+          isExpanded={isPdfExpanded}
+          onToggleExpand={togglePdfExpand}
+        />
+      </aside>
+    )}
     </div>
   );
 }

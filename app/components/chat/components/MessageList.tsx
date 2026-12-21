@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 
-import type { ChatMessage } from "../types";
+import type { ChatMessage, MessageImage } from "../types";
 import { AssistantMessage } from "./AssistantMessage";
 import { UserMessage } from "./UserMessage";
 
@@ -12,6 +12,7 @@ type MessageListProps = {
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
   isAutoScrollRef: React.MutableRefObject<boolean>;
   onTypingComplete: () => void;
+  onOpenPdf?: (file: MessageImage) => void;
 };
 
 
@@ -22,13 +23,14 @@ function MessageListInner({
   messagesEndRef,
   isAutoScrollRef,
   onTypingComplete,
+  onOpenPdf,
 }: MessageListProps) {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 py-6">
       {chatHistory.map((chatMessage, index) => {
         if (chatMessage.role === "user") {
-          return <UserMessage key={index} chatMessage={chatMessage}/>
+          return <UserMessage key={index} chatMessage={chatMessage} onOpenPdf={onOpenPdf}/>
         }
 
         return (
