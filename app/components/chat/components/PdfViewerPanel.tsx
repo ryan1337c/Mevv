@@ -116,14 +116,14 @@ export function PdfViewerPanel({
   };
 
   return (
-    <div className="flex h-full w-full flex-col bg-white dark:bg-black">
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black px-3 py-2">
+    <div className="flex h-full w-full flex-col bg-[#faf9f7] [background-image:radial-gradient(#d6d3cd_1px,transparent_1.2px)] [background-size:14px_14px] dark:bg-[#1c1c1c] dark:[background-image:radial-gradient(#3a3a3a_1px,transparent_1.2px)]">
+      <div className="flex items-center justify-between gap-3 border-b border-black/10 px-3 py-2 dark:border-white/10">
         <div ref={infoRef} className="relative min-w-0">
           <button
             type="button"
             onClick={() => setIsInfoOpen((open) => !open)}
             aria-expanded={isInfoOpen}
-            className="flex max-w-full items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm text-gray-800 shadow-sm hover:bg-coral-100 dark:bg-[#2f2f2f] dark:text-gray-100 dark:shadow-none dark:hover:bg-[#3a3a3a]"
+            className="flex max-w-full items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm text-gray-800 shadow-sm hover:bg-gray-200 dark:bg-[#2f2f2f] dark:text-gray-100 dark:shadow-none dark:hover:bg-[#3a3a3a]"
           >
             <FileText className="h-4 w-4 flex-shrink-0 text-red-500" />
             <span className="truncate">{pdf.fileName}</span>
@@ -150,7 +150,7 @@ export function PdfViewerPanel({
             <button
               type="button"
               onClick={handleShare}
-              className="flex items-center gap-1.5 rounded-l-full px-3 py-1.5 text-sm text-gray-800 hover:bg-coral-100 dark:text-gray-100 dark:hover:bg-[#3a3a3a]"
+              className="flex items-center gap-1.5 rounded-l-full px-3 py-1.5 text-sm text-gray-800 hover:bg-gray-200 dark:text-gray-100 dark:hover:bg-[#3a3a3a]"
             >
               <Share2 className="h-4 w-4" />
               <span>{shareLabel}</span>
@@ -161,7 +161,7 @@ export function PdfViewerPanel({
                 type="button"
                 onClick={handleDownload}
                 aria-label="Download PDF"
-                className="flex h-8 w-9 items-center justify-center rounded-r-full text-gray-800 hover:bg-coral-100 dark:text-gray-100 dark:hover:bg-[#3a3a3a]"
+                className="flex h-8 w-9 items-center justify-center rounded-r-full text-gray-800 hover:bg-gray-200 dark:text-gray-100 dark:hover:bg-[#3a3a3a]"
               >
                 <Download className="h-4 w-4" />
               </button>
@@ -174,7 +174,7 @@ export function PdfViewerPanel({
                 type="button"
                 onClick={onToggleExpand}
                 aria-label={isExpanded ? "Exit full view" : "Enter full view"}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-800 shadow-sm hover:bg-coral-100 dark:bg-[#2f2f2f] dark:text-gray-100 dark:shadow-none dark:hover:bg-[#3a3a3a]"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-800 shadow-sm hover:bg-gray-200 dark:bg-[#2f2f2f] dark:text-gray-100 dark:shadow-none dark:hover:bg-[#3a3a3a]"
               >
                 {isExpanded ? (
                   <Minimize2 className="h-4 w-4" />
@@ -192,7 +192,7 @@ export function PdfViewerPanel({
               type="button"
               onClick={onClose}
               aria-label="Close PDF panel"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-800 shadow-sm hover:bg-coral-100 dark:bg-[#2f2f2f] dark:text-gray-100 dark:shadow-none dark:hover:bg-[#3a3a3a]"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-800 shadow-sm hover:bg-gray-200 dark:bg-[#2f2f2f] dark:text-gray-100 dark:shadow-none dark:hover:bg-[#3a3a3a]"
             >
               <X className="h-4 w-4" />
             </button>
