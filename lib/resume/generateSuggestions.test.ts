@@ -243,12 +243,20 @@ describe.skipIf(!SUGGESTIONS_ENABLED)("generateSuggestions", () => {
     const resume = sampleResume();
     const failing = fakeAnthropicClient(null, { throwError: new Error("API down") });
     const truncated = fakeAnthropicClient({ suggestions: [] }, { stop_reason: "max_tokens" });
+    const schemaFailed = fakeAnthropicClient(
+      { suggestions: [] },
+      { stop_reason: "schema_enforcement_failed" },
+    );
 
     expect(await generateSuggestions(resume, { client: failing.client })).toEqual({
       status: "unavailable",
       suggestions: [],
     });
     expect(await generateSuggestions(resume, { client: truncated.client })).toEqual({
+      status: "unavailable",
+      suggestions: [],
+    });
+    expect(await generateSuggestions(resume, { client: schemaFailed.client })).toEqual({
       status: "unavailable",
       suggestions: [],
     });

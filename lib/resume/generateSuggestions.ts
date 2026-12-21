@@ -252,13 +252,14 @@ function isRequestedTarget(target: SuggestionTarget, plan: CritiquePlan): boolea
 }
 
 function extractTextContent(message: Anthropic.Message): string {
-  const parts: string[] = [];
-  for (const block of message.content) {
+  // Sonnet 5.6 can emit an unfinished JSON text block before the final one.
+  for (let i = message.content.length - 1; i >= 0; i--) {
+    const block = message.content[i];
     if (block.type === "text") {
-      parts.push(block.text);
+      return block.text.trim();
     }
   }
-  return parts.join("").trim();
+  return "";
 }
 
 /**
@@ -317,7 +318,11 @@ export async function generateSuggestions(
       { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 },
     );
 
-    if (message.stop_reason === "max_tokens" || message.stop_reason === "refusal") {
+    if (
+      message.stop_reason === "max_tokens" ||
+      message.stop_reason === "refusal" ||
+      (message.stop_reason as string | null) === "schema_enforcement_failed"
+    ) {
       return { status: "unavailable", suggestions: [] };
     }
 

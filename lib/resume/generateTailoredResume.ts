@@ -12,9 +12,9 @@ import {
 } from "./resumeRules";
 import type { TailoredResumeResponse } from "./schema";
 
-export const TAILORED_RESUME_MODEL = "claude-sonnet-5-5";
+export const TAILORED_RESUME_MODEL = "claude-sonnet-5-6";
 export const TAILORED_RESUME_MAX_TOKENS = 8192;
-export const TAILORED_RESUME_EFFORT = "medium" as const;
+export const TAILORED_RESUME_EFFORT = "low" as const;
 
 export type TailoredResumeInput = {
   resumeText: string;
@@ -188,19 +188,21 @@ export function buildTailoredResumeUserPrompt(
 }
 
 function extractTextContent(message: Anthropic.Message): string {
-  const parts: string[] = [];
-  for (const block of message.content) {
+  // Sonnet 5.6 can emit an unfinished JSON text block before the final one.
+  for (let i = message.content.length - 1; i >= 0; i--) {
+    const block = message.content[i];
     if (block.type === "text") {
-      parts.push(block.text);
+      return block.text.trim();
     }
   }
-  return parts.join("").trim();
+  return "";
 }
 
 /**
- * One Claude Sonnet 5 call that returns the tailored resume and the job
- * description keywords as structured JSON. Does not send temperature / top_p / top_k.
- * Throws `InvalidResumeJsonError` if the output is truncated, refused, or malformed.
+ * One Claude Sonnet 5.6 call at low effort that returns the tailored resume and
+ * the job description keywords as structured JSON. Does not send temperature /
+ * top_p / top_k. Throws `InvalidResumeJsonError` if the output is truncated,
+ * refused, fails schema enforcement, or is malformed.
  */
 export async function generateTailoredResume(
   input: TailoredResumeInput,
@@ -232,6 +234,9 @@ export async function generateTailoredResume(
   }
   if (message.stop_reason === "refusal") {
     throw new InvalidResumeJsonError("Model declined to generate the resume");
+  }
+  if ((message.stop_reason as string | null) === "schema_enforcement_failed") {
+    throw new InvalidResumeJsonError("Model output did not match the resume schema");
   }
 
   const text = extractTextContent(message);
