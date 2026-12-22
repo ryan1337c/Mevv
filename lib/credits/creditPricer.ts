@@ -7,6 +7,8 @@ const CREDITS_BY_BAND: Record<ContextBand, number> = {
   long: 3,
 };
 
+const QUIZ_CREDITS = 5;
+const DECK_CREDITS = 5;
 const IMAGE_CREDITS = 8;
 const RESUME_CREDITS = 10;
 
@@ -14,6 +16,12 @@ function priceByBand(textParts: string[]): PriceResult {
   const characters = measureText(textParts);
   const band = bandFor(characters);
   return { credits: CREDITS_BY_BAND[band], band, characters };
+}
+
+function fixedPrice(textParts: string[], credits: number): PriceResult {
+  const characters = measureText(textParts);
+  bandFor(characters);
+  return { credits, band: null, characters };
 }
 
 function priceResume(textParts: string[]): PriceResult {
@@ -26,8 +34,8 @@ const PRICING_RULES: {
   [K in CreditTask["kind"]]: (task: Extract<CreditTask, { kind: K }>) => PriceResult;
 } = {
   chat: (task) => priceByBand(task.textParts),
-  quiz: (task) => priceByBand(task.textParts),
-  flashcards: (task) => priceByBand(task.textParts),
+  quiz: (task) => fixedPrice(task.textParts, QUIZ_CREDITS),
+  flashcards: (task) => fixedPrice(task.textParts, DECK_CREDITS),
   image: () => ({ credits: IMAGE_CREDITS, band: null, characters: 0 }),
   resume: (task) => priceResume(task.textParts),
 };

@@ -1,4 +1,5 @@
 import { getEffectiveTier } from "@/lib/requireUser";
+import { supabaseServerClient } from "@/lib/supaBaseServer";
 import { getCreditPolicy, getPeriodKey, getResetsAt } from "./creditPolicy";
 import { creditLedger, type ICreditLedger } from "./creditLedger";
 import { price } from "./creditPricer";
@@ -52,6 +53,25 @@ export async function refundCredits(
   );
 }
 
+/**
+ * Marks a tracked charge refunded if it is still pending. Returns false when it
+ * was already refunded or settled, so a charge is never refunded twice.
+ */
+async function claimChargeForRefund(chargeId: string): Promise<boolean> {
+  const { data, error } = await supabaseServerClient
+    .from("credit_charges")
+    .update({ status: "refunded" })
+    .eq("id", chargeId)
+    .eq("status", "pending")
+    .select("id");
+  if (error) {
+    // If tracking is unavailable, still refund as before.
+    console.error("Failed to update credit charge:", error);
+    return true;
+  }
+  return (data ?? []).length > 0;
+}
+
 export async function refundCreditsQuietly(
   reservation: CreditReservation | undefined,
   options: CreditRuntimeOptions = {},
@@ -60,6 +80,9 @@ export async function refundCreditsQuietly(
     return;
   }
   try {
+    if (reservation.chargeId && !(await claimChargeForRefund(reservation.chargeId))) {
+      return;
+    }
     await refundCredits(reservation, options);
   } catch (error) {
     console.error("Failed to refund credits:", error);

@@ -6,6 +6,12 @@ export {
   type CreditRuntimeOptions,
 } from "./consumeCredits";
 export {
+  refundStaleCreditCharges,
+  settleCreditCharge,
+  trackCreditCharge,
+  type TrackedChargeKind,
+} from "./creditCharges";
+export {
   extractChatTextParts,
   MAX_CONTEXT_CHARS,
   bandFor,

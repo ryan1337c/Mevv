@@ -28,6 +28,8 @@ export type CreditReservation = {
   userId: string;
   periodKey: string;
   credits: number;
+  /** Set when the charge is tracked so a timed-out generation can be refunded. */
+  chargeId?: string;
 };
 
 export class InsufficientCreditsError extends Error {

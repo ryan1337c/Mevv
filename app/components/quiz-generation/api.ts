@@ -1,4 +1,8 @@
 import { AuthServices } from "@/lib/authServices";
+import {
+  readGenerationResponse,
+  requestStaleCreditRefund,
+} from "@/app/components/shared/generation/readGenerationResponse";
 
 import type { GenerationSourceState } from "./generationSource";
 
@@ -39,6 +43,12 @@ export async function generateQuizRequest(
     body,
   });
 
-  const data = await result.json();
+  const data = await readGenerationResponse(
+    result,
+    "Quiz generation took too long. Please try again.",
+  );
+  if (!result.ok) {
+    await requestStaleCreditRefund(session.access_token);
+  }
   return { result, data };
 }

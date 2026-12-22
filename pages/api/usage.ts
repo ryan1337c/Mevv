@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { requireUser } from "@/lib/requireUser";
 import { getUsageSnapshot, type UsageSnapshot } from "@/lib/credits";
+import { refundStaleCreditCharges } from "@/lib/credits/creditCharges";
 
 type ResponseData = UsageSnapshot | { error: string };
 
@@ -18,6 +19,7 @@ export default async function handler(
   }
 
   try {
+    await refundStaleCreditCharges(auth.user.id);
     const snapshot = await getUsageSnapshot(auth.user.id);
     return res.status(200).json(snapshot);
   } catch (error) {

@@ -12,6 +12,8 @@ import {
 import {
     consumeCredits,
     refundCreditsQuietly,
+    settleCreditCharge,
+    trackCreditCharge,
     ContextTooLongError,
     InsufficientCreditsError,
     type CreditReservation,
@@ -164,8 +166,10 @@ export default async function handler(
             kind: "flashcards",
             textParts: prepared.pricedText,
         });
+        reservation.chargeId = await trackCreditCharge(reservation, "flashcards");
 
         const cards = await generateDeck(prepared, { ai: deckAi });
+        await settleCreditCharge(reservation);
         return res.status(200).json({ cards });
     } catch (error: any) {
         if (error instanceof InsufficientCreditsError || error instanceof ContextTooLongError) {
@@ -181,6 +185,8 @@ export default async function handler(
             // A refused topic keeps its credits, so gibberish can't be retried for free.
             if (generationError.kind !== "invalid_input") {
                 await refundCreditsQuietly(reservation);
+            } else {
+                await settleCreditCharge(reservation);
             }
             console.error("Deck generation rejected:", generationError.kind, generationError.message);
             return res.status(generationError.status).json(generationError.toResponseBody());

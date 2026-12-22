@@ -6,6 +6,8 @@ import { supabaseServerClient } from "@/lib/supaBaseServer";
 import {
     consumeCredits,
     refundCreditsQuietly,
+    settleCreditCharge,
+    trackCreditCharge,
     ContextTooLongError,
     InsufficientCreditsError,
     type CreditReservation,
@@ -50,8 +52,8 @@ export const config = {
     api: {
         bodyParser: false,
     },
-    // Reading a long document can push generation past the default Vercel Hobby timeout.
-    maxDuration: 60,
+    // A 50-question quiz can take close to two minutes, and a retry can double that.
+    maxDuration: 300,
 };
 
 const quizAi = createOpenAiQuizClient();
@@ -204,9 +206,11 @@ export default async function handler(
             kind: "quiz",
             textParts: prepared.pricedText,
         });
+        reservation.chargeId = await trackCreditCharge(reservation, "quiz");
 
         const questions = await generateQuiz(prepared, { ai: quizAi });
         const quiz = await storeFigures(questions, auth.user.id);
+        await settleCreditCharge(reservation);
         return res.status(200).json({ quiz });
 
     } catch (error: any) {
@@ -223,6 +227,8 @@ export default async function handler(
             // Every other kind, including a Sample Test with no or too many questions, is refunded.
             if (error.kind !== "invalid_input") {
                 await refundCreditsQuietly(reservation);
+            } else {
+                await settleCreditCharge(reservation);
             }
             console.error("Quiz generation rejected:", error.kind, error.message);
             return res.status(error.status).json(error.toResponseBody());
