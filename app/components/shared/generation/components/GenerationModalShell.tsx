@@ -8,7 +8,7 @@ import ServerErrorToast from "./ServerErrorToast";
 type GenerationModalShellProps = {
   title: string;
   isProcessing: boolean;
-  processingLabel: string;
+  processingLabel: ReactNode;
   onClose: () => void;
   serverError: string | null;
   showUpgradeCta: boolean;

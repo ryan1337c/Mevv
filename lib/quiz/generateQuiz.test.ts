@@ -106,6 +106,89 @@ describe("generateQuiz from scratch", () => {
     ]);
   });
 
+  function sequencedAi(responses: unknown[]) {
+    let calls = 0;
+    const ai: QuizAiClient = {
+      complete: async () => JSON.stringify(responses[Math.min(calls++, responses.length - 1)]),
+    };
+    return { ai, calls: () => calls };
+  }
+
+  const twoValidQuestions = {
+    questions: [
+      oneValidQuestion.questions[0],
+      { ...oneValidQuestion.questions[0], question_text: "Where is DNA stored?" },
+    ],
+  };
+
+  it("asks again when the AI returns the wrong number of questions", async () => {
+    const prepared = await prepareQuiz(fromScratch);
+    const ai = sequencedAi([oneValidQuestion, twoValidQuestions]);
+
+    const questions = await generateQuiz(prepared, { ai: ai.ai });
+
+    expect(questions).toHaveLength(2);
+    expect(ai.calls()).toBe(2);
+  });
+
+  it("keeps the requested number of questions when the AI returns extra ones", async () => {
+    const prepared = await prepareQuiz(fromScratch);
+    const ai = sequencedAi([
+      {
+        questions: [
+          ...twoValidQuestions.questions,
+          { ...oneValidQuestion.questions[0], question_text: "Extra question?" },
+        ],
+      },
+    ]);
+
+    const questions = await generateQuiz(prepared, { ai: ai.ai });
+
+    expect(questions.map((question) => question.question_text)).toEqual([
+      "What makes ATP?",
+      "Where is DNA stored?",
+    ]);
+    expect(ai.calls()).toBe(1);
+  });
+
+  it("keeps the requested number of questions when the retry returns extra ones", async () => {
+    const prepared = await prepareQuiz(fromScratch);
+    const ai = sequencedAi([
+      oneValidQuestion,
+      {
+        questions: [
+          ...twoValidQuestions.questions,
+          { ...oneValidQuestion.questions[0], question_text: "Extra question?" },
+        ],
+      },
+    ]);
+
+    const questions = await generateQuiz(prepared, { ai: ai.ai });
+
+    expect(questions).toHaveLength(2);
+    expect(ai.calls()).toBe(2);
+  });
+
+  it("rejects the quiz when the AI returns the wrong number of questions twice", async () => {
+    const prepared = await prepareQuiz(fromScratch);
+    const ai = sequencedAi([oneValidQuestion]);
+
+    await expect(generateQuiz(prepared, { ai: ai.ai })).rejects.toMatchObject({
+      kind: "invalid_ai_output",
+    });
+    expect(ai.calls()).toBe(2);
+  });
+
+  it("does not ask again when the AI returns the requested number of questions", async () => {
+    const prepared = await prepareQuiz(fromScratch);
+    const ai = sequencedAi([twoValidQuestions]);
+
+    const questions = await generateQuiz(prepared, { ai: ai.ai });
+
+    expect(questions).toHaveLength(2);
+    expect(ai.calls()).toBe(1);
+  });
+
   it("rejects a question with the wrong number of Choices as invalid AI output", async () => {
     const prepared = await prepareQuiz(fromScratch);
     const ai = fakeAi({

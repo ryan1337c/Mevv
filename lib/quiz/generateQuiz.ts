@@ -221,6 +221,30 @@ export async function generateQuiz(
   prepared: PreparedQuiz,
   options: GenerateQuizOptions,
 ): Promise<GeneratedQuestion[]> {
+  const questions = await requestQuiz(prepared, options);
+  // A Sample Test's question count comes from the document, not the request.
+  if (prepared.source.kind === "sampleTest") {
+    return questions;
+  }
+  if (questions.length >= prepared.questionCount) {
+    return questions.slice(0, prepared.questionCount);
+  }
+
+  // The model sometimes returns too few questions, so ask once more.
+  const retried = await requestQuiz(prepared, options);
+  if (retried.length < prepared.questionCount) {
+    throw new QuizGenerationError(
+      "invalid_ai_output",
+      "Model returned " + retried.length + " questions; expected " + prepared.questionCount,
+    );
+  }
+  return retried.slice(0, prepared.questionCount);
+}
+
+async function requestQuiz(
+  prepared: PreparedQuiz,
+  options: GenerateQuizOptions,
+): Promise<GeneratedQuestion[]> {
   const content = await options.ai.complete({
     system: buildQuizSystemPrompt(prepared),
     user: buildQuizUserPrompt(prepared),

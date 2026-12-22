@@ -9,6 +9,7 @@ import {
 } from "@/app/components/shared/generation";
 
 import CreationModeToggle from "./components/CreationModeToggle";
+import QuizGenerationProgress from "./components/QuizGenerationProgress";
 import ManualQuestionsEditor from "./components/ManualQuestionsEditor";
 import QuizAiFields from "./components/QuizAiFields";
 import { useQuizGeneration } from "./hooks/useQuizGeneration";
@@ -24,7 +25,7 @@ export default function QuizGenerationModal(props: QuizGenerationModalProps) {
     <GenerationModalShell
       title={quiz.editMode ? "Edit Quiz" : "Create New Quiz"}
       isProcessing={props.isProcessing}
-      processingLabel="Generating Quiz..."
+      processingLabel={quiz.editMode ? "Generating Quiz..." : <QuizGenerationProgress />}
       onClose={quiz.handleClose}
       serverError={quiz.serverError}
       showUpgradeCta={quiz.showUpgradeCta}
