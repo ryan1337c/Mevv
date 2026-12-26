@@ -10,7 +10,7 @@ export type TrackedChargeKind = "quiz" | "flashcards";
 // Each is the endpoint's maxDuration plus a buffer for the platform to stop it.
 const STALE_AFTER_SECONDS: Record<TrackedChargeKind, number> = {
   quiz: 330,
-  flashcards: 90,
+  flashcards: 330,
 };
 
 /**

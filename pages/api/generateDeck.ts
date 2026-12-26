@@ -50,7 +50,7 @@ export const config = {
         bodyParser: false,
     },
     // Reading a long document can push generation past the default Vercel Hobby timeout.
-    maxDuration: 60,
+    maxDuration: 300,
 };
 
 const deckAi = createOpenAiDeckClient();
