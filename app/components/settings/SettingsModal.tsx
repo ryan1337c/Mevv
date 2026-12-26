@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
 import { useAuth } from "@/app/context/AuthContext";
 
@@ -33,12 +34,19 @@ type SettingsModalProps = {
   initialSection?: SettingsSection;
 };
 
+const emptySubscribe = () => () => {};
+
+function useIsClient() {
+  return useSyncExternalStore(emptySubscribe, () => true, () => false);
+}
+
 export default function SettingsModal({
   isOpen,
   onClose,
   initialSection = "general",
 }: SettingsModalProps) {
   const { tier } = useAuth();
+  const isClient = useIsClient();
   const [activeSection, setActiveSection] =
     useState<SettingsSection>(initialSection);
 
@@ -71,11 +79,11 @@ export default function SettingsModal({
     setAccountDialog: account.setAccountDialog,
   });
 
-  if (!isOpen) return null;
+  if (!isOpen || !isClient) return null;
 
   const closeAccountDialog = () => account.setAccountDialog(null);
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
@@ -221,6 +229,7 @@ export default function SettingsModal({
           />
         )}
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
