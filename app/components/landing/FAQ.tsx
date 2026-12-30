@@ -15,11 +15,15 @@ const CATEGORIES: Category[] = [
     items: [
       {
         q: 'Is Mevv free to use? How do credits work?',
-        a: 'Yes. You get 20 free credits every day, no card needed. A chat message costs 1 credit and an image costs 8. Credits reset daily at midnight UTC, and if a request fails you get the credits back.',
+        a: 'Yes. You get 20 free credits every day, no card needed. A chat message costs 1 to 3 credits depending on length, and an image costs 8. Free credits reset daily at midnight UTC. Pro credits reset on the 1st of each month.',
+      },
+      {
+        q: 'How many credits does each task cost?',
+        a: 'A chat message costs 1 credit up to 12,000 characters, 2 credits up to 32,000, and 3 credits up to 40,000. An image costs 8 credits. Quiz generation and flashcard generation cost 5 each. Resume Tailor costs 10.',
       },
       {
         q: "What's the difference between the free and paid plans?",
-        a: 'Free gives you chat and image generation with 20 credits a day. Pro is $5 CAD a month and adds Resume Tailor, quiz generation and flashcard generation, plus 2,500 credits a month and longer chat memory.',
+        a: 'Free gives you chat and image generation with 20 credits a day. Pro is $5 CAD a month and adds Resume Tailor, quiz generation and flashcard generation, plus 2,500 credits a month.',
       },
       {
         q: 'Can I cancel or change my plan anytime?',
@@ -28,6 +32,10 @@ const CATEGORIES: Category[] = [
       {
         q: 'Do unused credits roll over?',
         a: "No. Free credits reset every day and Pro credits reset on the 1st of each month, so unused ones don't carry over.",
+      },
+      {
+        q: 'Do I get credits back if a request fails?',
+        a: 'Usually yes. If chat, image generation, Resume Tailor, quiz generation, or flashcard generation fails, the credits are refunded. Quiz and flashcard generation keep the credits if the topic is refused as invalid, so that request cannot be retried for free.',
       },
     ],
   },

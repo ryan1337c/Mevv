@@ -60,7 +60,7 @@ export function useCreditUsage(
   };
 
   const applyContextTooLongError = (info: ContextTooLongBody) => {
-    applyLimitNotice(formatContextTooLongMessage(info, tier));
+    applyLimitNotice(formatContextTooLongMessage(info));
   };
 
   useEffect(() => {

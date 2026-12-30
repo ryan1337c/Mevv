@@ -110,16 +110,9 @@ export function getContextTooLongInfo(
 
 export function formatContextTooLongMessage(
   info: ContextTooLongBody,
-  tier: string | null | undefined,
 ): string {
   const max = info.max.toLocaleString("en-US");
-  const base = `This message is too long for your plan (max ${max} characters).`;
-
-  if (shouldOfferCreditUpgrade(tier)) {
-    return `${base} Upgrade to Pro for a larger context window.`;
-  }
-
-  return base;
+  return `This message is too long (max ${max} characters).`;
 }
 
 export async function fetchUsageSnapshot(

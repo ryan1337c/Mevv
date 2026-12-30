@@ -1,3 +1,4 @@
+import { MAX_CONTEXT_CHARS } from "./contextMeter";
 import type { CreditPeriod } from "./types";
 
 export type CreditPolicy = {
@@ -6,8 +7,16 @@ export type CreditPolicy = {
   contextWindow: number;
 };
 
-export const FREE: CreditPolicy = { limit: 20, period: "day", contextWindow: 8_000 };
-export const PRO: CreditPolicy = { limit: 2500, period: "month", contextWindow: 40_000 };
+export const FREE: CreditPolicy = {
+  limit: 20,
+  period: "day",
+  contextWindow: MAX_CONTEXT_CHARS,
+};
+export const PRO: CreditPolicy = {
+  limit: 2500,
+  period: "month",
+  contextWindow: MAX_CONTEXT_CHARS,
+};
 
 const POLICIES: Record<string, CreditPolicy> = {
   free: FREE,
