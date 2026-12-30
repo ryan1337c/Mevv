@@ -73,10 +73,10 @@ export default function PremiumPaywallModal({
               </p>
               <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
                 {[
-                  "Resume tailoring",
+                  "Resume Tailor",
                   "Quiz generation",
                   "Flashcard generation",
-                  "4× higher usage limit than Free",
+                  "2,500 credits per month",
                 ].map((benefit) => (
                   <li key={benefit} className="flex items-center gap-2.5">
                     <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-coral-600 text-white dark:bg-btnDark">

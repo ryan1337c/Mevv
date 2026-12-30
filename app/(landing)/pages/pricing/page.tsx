@@ -106,17 +106,21 @@ export default function PricingPage() {
                     </div>
 
                     <ul className="space-y-4 text-slate-700 dark:text-gray-300">
-                      <li className="flex items-center gap-3">
-                        <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
-                        <span>Access to Basic AI Models</span>
+                      <li className="flex items-start gap-3">
+                        <FaCheckCircle className="mt-0.5 text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
+                        <span>AI chat with GPT-6 Luna, Claude Haiku 5.5, and DeepSeek</span>
                       </li>
                       <li className="flex items-center gap-3">
                         <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
-                        <span>20 Credits per day</span>
+                        <span>Image generation</span>
                       </li>
                       <li className="flex items-center gap-3">
                         <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
-                        <span>Standard Customer Support</span>
+                        <span>20 credits per day</span>
+                      </li>
+                      <li className="flex items-center gap-3">
+                        <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
+                        <span>Standard customer support</span>
                       </li>
                     </ul>
                   </div>
@@ -163,19 +167,27 @@ export default function PricingPage() {
                     <ul className="space-y-4 text-slate-700 dark:text-gray-300">
                       <li className="flex items-center gap-3">
                         <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
-                        <span>All Free Tier Perks</span>
+                        <span>Everything in Free</span>
                       </li>
                       <li className="flex items-center gap-3">
                         <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
-                        <span>Access to Advanced AI Models</span>
+                        <span>Resume Tailor</span>
                       </li>
                       <li className="flex items-center gap-3">
                         <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
-                        <span><span className="font-bold text-[#0f172a] dark:text-gray-300">4×</span> higher usage than Free</span>
+                        <span>Quiz generation</span>
                       </li>
                       <li className="flex items-center gap-3">
                         <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
-                        <span>Priority Support</span>
+                        <span>Flashcard generation</span>
+                      </li>
+                      <li className="flex items-center gap-3">
+                        <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
+                        <span>2,500 credits per month</span>
+                      </li>
+                      <li className="flex items-center gap-3">
+                        <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
+                        <span>Priority support</span>
                       </li>
                     </ul>
                   </div>

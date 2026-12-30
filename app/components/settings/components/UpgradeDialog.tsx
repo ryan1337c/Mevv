@@ -49,8 +49,8 @@ export default function UpgradeDialog({
             Choose your billing cycle
           </h3>
           <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
-            Unlock all premium features and get four times the Free usage
-            limit.
+            Unlock Resume Tailor, quiz generation, and flashcard generation,
+            plus 2,500 credits a month.
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
