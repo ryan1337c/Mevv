@@ -104,7 +104,7 @@ const Hero = ({ onWatchDemo }: { onWatchDemo?: () => void }) => {
             </button>
           </div>
           <p className="mt-5 sm:mt-7 text-sm text-slate-500 dark:text-slate-400">
-            Free to start · 20 credits every day
+            Free to start · 20 chat credits every day
           </p>
         </div>
 

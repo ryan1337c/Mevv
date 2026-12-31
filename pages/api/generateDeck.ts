@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import formidable, { errors as formidableErrors } from "formidable";
 import fs from "fs/promises";
-import { requireEntitlement, requireUser } from "@/lib/requireUser";
+import { requireUser } from "@/lib/requireUser";
 import { MAX_TITLE_LENGTH } from "@/app/components/flashcards-view/constants";
 import {
     InputLimitError,
@@ -129,11 +129,6 @@ export default async function handler(
     const auth = await requireUser(req);
     if (!auth.ok) {
         return res.status(auth.status).json({ error: auth.error });
-    }
-
-    const entitlement = await requireEntitlement(auth.user.id);
-    if (!entitlement.ok) {
-        return res.status(entitlement.status).json({ error: entitlement.error });
     }
 
     let reservation: CreditReservation | undefined;

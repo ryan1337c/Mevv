@@ -76,7 +76,7 @@ export default function PremiumPaywallModal({
                   "Resume Tailor",
                   "Quiz generation",
                   "Flashcard generation",
-                  "1,200 credits per month",
+                  "1,200 premium credits per month",
                 ].map((benefit) => (
                   <li key={benefit} className="flex items-center gap-2.5">
                     <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-coral-600 text-white dark:bg-btnDark">

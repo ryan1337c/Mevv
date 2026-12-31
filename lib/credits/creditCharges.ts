@@ -28,6 +28,8 @@ export async function trackCreditCharge(
         user_id: reservation.userId,
         period_key: reservation.periodKey,
         credits: reservation.credits,
+        period_credits: reservation.periodCredits,
+        gift_credits: reservation.giftCredits,
         kind,
       })
       .select("id")
@@ -77,16 +79,22 @@ export async function refundStaleCreditCharges(userId: string): Promise<number> 
         .eq("kind", kind)
         .eq("status", "pending")
         .lt("created_at", cutoff)
-        .select("period_key, credits");
+        .select("period_key, credits, period_credits, gift_credits");
       if (error) throw error;
 
       for (const charge of data ?? []) {
-        await creditLedger.refund(
-          userId,
-          charge.period_key as string,
-          charge.credits as number,
-        );
-        refunded += charge.credits as number;
+        const periodCredits =
+          typeof charge.period_credits === "number"
+            ? charge.period_credits
+            : (charge.credits as number);
+        const giftCredits =
+          typeof charge.gift_credits === "number" ? charge.gift_credits : 0;
+        await creditLedger.refundSplit(userId, {
+          periodKey: charge.period_key as string,
+          periodCredits,
+          giftCredits,
+        });
+        refunded += periodCredits + giftCredits;
       }
     } catch (error) {
       console.error("Failed to refund stale credit charges:", error);

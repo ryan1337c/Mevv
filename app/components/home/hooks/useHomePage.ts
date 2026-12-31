@@ -7,6 +7,8 @@ import { useAuth } from "@/app/context/AuthContext";
 import { useCheckout } from "@/app/components/settings/hooks/useCheckout";
 import type { SettingsSection } from "@/app/components/settings";
 import { AuthServices } from "@/lib/authServices";
+import { canAccessPremiumFeatures } from "@/lib/credits/creditPolicy";
+import { fetchUsageSnapshot } from "@/lib/credits/usageClient";
 import { MAX_TITLE_LENGTH, lengthError } from "@/lib/inputLimits";
 import { PublicServices } from "@/lib/publicServices";
 
@@ -40,6 +42,12 @@ export function useHomePage() {
     useState<PremiumFeature | null>(null);
 
   const isFreeTier = tier === "free";
+  // null until the balance loads, so locks don't flash before it is known.
+  const [giftRemaining, setGiftRemaining] = useState<number | null>(null);
+  const premiumLocked =
+    isFreeTier &&
+    giftRemaining !== null &&
+    !canAccessPremiumFeatures(tier, giftRemaining);
 
   useEffect(() => {
     if (searchParams?.get("settings") !== "billing") return;
@@ -94,15 +102,30 @@ export function useHomePage() {
     setChatMode("recents");
   }, [setChatMode]);
 
+  const refreshPremiumAccess = useCallback(async () => {
+    try {
+      const session = await authServices.getSession();
+      const snapshot = await fetchUsageSnapshot(session.access_token);
+      setGiftRemaining(snapshot.giftRemaining ?? 0);
+    } catch (error) {
+      console.error("Unable to load premium credits:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!tier) return;
+    void refreshPremiumAccess();
+  }, [tier, chatMode, refreshPremiumAccess]);
+
   const handlePremiumFeatureClick = useCallback((feature: PremiumFeature) => {
-    if (isFreeTier) {
+    if (premiumLocked) {
       setIsMobileSidebarOpen(false);
       setPaywalledFeature(feature);
       return;
     }
 
     setChatMode(feature);
-  }, [isFreeTier, setChatMode]);
+  }, [premiumLocked, setChatMode]);
 
   const closePaywall = () => setPaywalledFeature(null);
 
@@ -215,6 +238,7 @@ export function useHomePage() {
     renameError,
     paywalledFeature,
     isFreeTier,
+    premiumLocked,
     currentChatTitle,
     handleOpenRenameModal,
     handleNewChat,

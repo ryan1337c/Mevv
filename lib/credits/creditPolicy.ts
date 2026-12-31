@@ -18,6 +18,8 @@ export const PRO: CreditPolicy = {
   contextWindow: MAX_CONTEXT_CHARS,
 };
 
+export const SIGNUP_PREMIUM_CREDITS = 500;
+
 const POLICIES: Record<string, CreditPolicy> = {
   free: FREE,
   pro: PRO,
@@ -30,6 +32,20 @@ export function getCreditPolicy(tier: string): CreditPolicy {
 
 export function getContextWindow(tier: string): number {
   return getCreditPolicy(tier).contextWindow;
+}
+
+export function isPremiumTask(kind: string): boolean {
+  return kind !== "chat";
+}
+
+export function canAccessPremiumFeatures(
+  tier: string | null | undefined,
+  giftRemaining: number,
+): boolean {
+  if (tier === "pro" || tier === "enterprise") {
+    return true;
+  }
+  return giftRemaining > 0;
 }
 
 /** Calendar keys. Paid tiers use this only when no Stripe billing window is stored. */

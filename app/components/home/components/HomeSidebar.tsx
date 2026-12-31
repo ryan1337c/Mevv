@@ -29,7 +29,7 @@ type HomeSidebarProps = {
   isProcessing: boolean;
   chatMode: string;
   setChatMode: (mode: string) => void;
-  isFreeTier: boolean;
+  premiumLocked: boolean;
   recents: RecentChat[];
   currChatId: string | null;
   openMenuId: string | null;
@@ -52,7 +52,7 @@ function HomeSidebar({
   isProcessing,
   chatMode,
   setChatMode,
-  isFreeTier,
+  premiumLocked,
   recents,
   currChatId,
   openMenuId,
@@ -185,10 +185,10 @@ function HomeSidebar({
                 >
                   Resume
                 </span>
-                {isFreeTier && (
+                {premiumLocked && (
                   <LockKeyhole
                     size={14}
-                    aria-label="Pro feature"
+                    aria-label="Premium feature"
                     className={`ml-auto flex-shrink-0 text-coral-600 dark:text-indigo-300 transition-opacity duration-300 ${isSidebarExpanded ? "opacity-100" : "opacity-0"}`}
                   />
                 )}
@@ -217,10 +217,10 @@ function HomeSidebar({
                 >
                   Quiz
                 </span>
-                {isFreeTier && (
+                {premiumLocked && (
                   <LockKeyhole
                     size={14}
-                    aria-label="Pro feature"
+                    aria-label="Premium feature"
                     className={`ml-auto flex-shrink-0 text-coral-600 dark:text-indigo-300 transition-opacity duration-300 ${isSidebarExpanded ? "opacity-100" : "opacity-0"}`}
                   />
                 )}
@@ -252,10 +252,10 @@ function HomeSidebar({
                 >
                   Flashcards
                 </span>
-                {isFreeTier && (
+                {premiumLocked && (
                   <LockKeyhole
                     size={14}
-                    aria-label="Pro feature"
+                    aria-label="Premium feature"
                     className={`ml-auto flex-shrink-0 text-coral-600 dark:text-indigo-300 transition-opacity duration-300 ${isSidebarExpanded ? "opacity-100" : "opacity-0"}`}
                   />
                 )}

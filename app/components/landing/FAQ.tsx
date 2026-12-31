@@ -15,7 +15,7 @@ const CATEGORIES: Category[] = [
     items: [
       {
         q: 'Is Mevv free to use? How do credits work?',
-        a: 'Yes. You get 20 free credits every day, no card needed. A chat message costs 1 to 3 credits depending on length, and an image costs 8. Free credits reset daily at midnight UTC. Pro credits reset each month on your billing date.',
+        a: 'Yes. You get 20 free chat credits every day, no card needed, plus 500 premium credits on first verified signup. A chat message costs 1 to 3 credits depending on length, and an image costs 8. Daily chat credits reset at midnight UTC. After those are gone, chat uses premium credits. Pro premium credits reset each month on your billing date.',
       },
       {
         q: 'How many credits does each task cost?',
@@ -23,7 +23,7 @@ const CATEGORIES: Category[] = [
       },
       {
         q: "What's the difference between the free and paid plans?",
-        a: 'Free gives you chat and image generation with 20 credits a day. Pro is $5 CAD a month and adds Resume Tailor, quiz generation and flashcard generation, plus 1,200 credits a month.',
+        a: 'Free gives you 20 chat credits a day. First-time users also get 500 premium credits for images, Resume Tailor, quizzes, flashcards, and extra chat. Pro is $5 CAD a month and includes 1,200 premium credits a month.',
       },
       {
         q: 'Can I cancel or change my plan anytime?',
@@ -31,7 +31,7 @@ const CATEGORIES: Category[] = [
       },
       {
         q: 'Do unused credits roll over?',
-        a: "No. Free credits reset every day and Pro credits reset each month on your billing date, so unused ones don't carry over.",
+        a: "Daily chat credits reset every day and Pro premium credits reset each month on your billing date, so unused ones don't carry over. Gifted signup premium credits stay until you spend them.",
       },
       {
         q: 'Do I get credits back if a request fails?',

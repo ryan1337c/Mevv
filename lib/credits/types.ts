@@ -2,6 +2,10 @@ export type ContextBand = "standard" | "extended" | "long";
 
 export type CreditPeriod = "day" | "month";
 
+export type CreditWallet = "daily" | "premium" | "monthly";
+
+export type CreditConsumeMode = "daily_then_gift" | "gift" | "monthly_then_gift";
+
 export type CreditTask =
   | { kind: "chat"; textParts: string[] }
   | { kind: "quiz"; textParts: string[] }
@@ -15,6 +19,12 @@ export type PriceResult = {
   characters: number;
 };
 
+export type CreditChargeSplit = {
+  periodCredits: number;
+  giftCredits: number;
+  periodKey: string | null;
+};
+
 export type UsageSnapshot = {
   used: number;
   limit: number;
@@ -22,12 +32,16 @@ export type UsageSnapshot = {
   periodKey: string;
   resetsAt: string;
   period: CreditPeriod;
+  giftRemaining: number;
+  premiumRemaining: number;
 };
 
 export type CreditReservation = {
   userId: string;
   periodKey: string;
   credits: number;
+  periodCredits: number;
+  giftCredits: number;
   /** Set when the charge is tracked so a timed-out generation can be refunded. */
   chargeId?: string;
 };
@@ -39,12 +53,19 @@ export class InsufficientCreditsError extends Error {
   readonly remaining: number;
   readonly limit: number;
   readonly resetsAt: string;
+  readonly wallet: CreditWallet;
 
-  constructor(remaining: number, limit: number, resetsAt: string) {
+  constructor(
+    remaining: number,
+    limit: number,
+    resetsAt: string,
+    wallet: CreditWallet = "daily",
+  ) {
     super("Insufficient credits");
     this.remaining = remaining;
     this.limit = limit;
     this.resetsAt = resetsAt;
+    this.wallet = wallet;
     Object.setPrototypeOf(this, new.target.prototype);
   }
 
@@ -55,6 +76,7 @@ export class InsufficientCreditsError extends Error {
       remaining: this.remaining,
       limit: this.limit,
       resetsAt: this.resetsAt,
+      wallet: this.wallet,
     };
   }
 }

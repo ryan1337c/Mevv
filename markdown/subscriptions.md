@@ -11,6 +11,8 @@ Stripe is the billing source of truth. Supabase stores synchronized entitlement 
 | `features` | Catalog of app features |
 | `plan_features` | Which features each tier includes |
 | `credit_usage` | Credits consumed per user per UTC period (day or month) |
+| `premium_credit_balances` | Remaining one-time signup premium credits |
+| `premium_credit_grants` | Email hashes that have already received or been excluded from the signup gift |
 
 Optional later: `entitlement_grants` for trials, gifts, and add-ons.
 
@@ -164,9 +166,9 @@ INSERT INTO public.plan_features (tier, feature_key, boolean_value, integer_valu
 
 ### 5. `credit_usage`
 
-One row per user per credit period. Free users use a daily key (`YYYY-MM-DD`, limit 20). Pro and Enterprise use a monthly key taken from the Stripe billing anniversary (the ISO start of the current credit window, limit 1200). Yearly subscriptions still refill every month from that same anniversary. If a paid user has no stored subscription period, the key falls back to the calendar month (`YYYY-MM`).
+One row per user per credit period. Free users use a daily key (`YYYY-MM-DD`, limit 20) for **chat only**. Pro and Enterprise use a monthly key taken from the Stripe billing anniversary (the ISO start of the current credit window, limit 1200). Yearly subscriptions still refill every month from that same anniversary. If a paid user has no stored subscription period, the key falls back to the calendar month (`YYYY-MM`).
 
-The **limit is not stored on the row**. Pass the current tier’s limit at consume time so a Free→Pro upgrade starts a new monthly key with 1200 (daily Free usage is not carried over). A Pro→Free downgrade starts a new daily key; leftover Pro monthly credits do not apply.
+The **limit is not stored on the row**. Pass the current tier’s limit at consume time so a Free→Pro upgrade starts a new monthly key with 1200 (daily Free usage is not carried over). A Pro→Free downgrade starts a new daily key; leftover Pro monthly credits do not apply. Leftover signup gift credits remain in `premium_credit_balances`.
 
 ```sql
 CREATE TABLE public.credit_usage (
@@ -179,7 +181,7 @@ CREATE TABLE public.credit_usage (
 );
 ```
 
-**Written by:** service-role RPCs `consume_credits` and `refund_credits` only.  
+**Written by:** service-role RPCs `consume_credits`, `refund_credits`, `consume_task_credits`, and `refund_task_credits` only.  
 **Read by:** authenticated users (own rows) and the server usage API (service-role).
 
 **RLS:** Users can `SELECT` their own rows only. No client `INSERT`/`UPDATE`/`DELETE`.
@@ -187,6 +189,18 @@ CREATE TABLE public.credit_usage (
 Runnable script (table + RPCs + grants + RLS): [`sql/credit_usage.sql`](../sql/credit_usage.sql). Paste it into the Supabase SQL editor.
 
 ---
+
+## Premium credits
+
+Free daily credits pay for chat only. Images, Resume Tailor, quizzes, and flashcards spend premium credits. After a free user’s 20 daily chat credits are gone, chat also spends premium credits.
+
+- First verified signup: 500 premium credits, once per normalized email, stored in `premium_credit_balances`
+- Pro: 1,200 premium credits per month, spent before leftover gift credits
+- Existing confirmed emails at migration time are recorded in `premium_credit_grants` and do not receive the gift
+
+Runnable script: [`sql/premium_credits.sql`](../sql/premium_credits.sql). Paste it into the Supabase SQL editor.
+
+Granting happens in `grant_signup_premium_credits` on usage/spend after `email_confirmed_at` is set. Account deletion removes the live balance; the email hash stays so the same inbox cannot collect another gift.
 
 ## Credit usage RPCs
 
@@ -530,8 +544,8 @@ Effective access = `user_entitlements.tier` → lookup in `plan_features`.
 2. **Never** expose `SUPABASE_SERVICE_ROLE_KEY` or `STRIPE_SECRET_KEY` to the browser.
 3. Webhook handler must verify `STRIPE_WEBHOOK_SECRET` on every event.
 4. RLS on `user_entitlements` and `credit_usage`: users read own rows only; writes via service role.
-5. Block `/api/generateResume`, `/api/generateQuiz`, `/api/generateDeck` for free users.
-6. Credit consume/refund only through `consume_credits` / `refund_credits` (service-role). Never increment `credit_usage` from the client.
+5. Allow `/api/generateResume`, `/api/generateQuiz`, and `/api/generateDeck` for free users only when they can pay with premium credits.
+6. Credit consume/refund only through the service-role credit RPCs. Never increment `credit_usage` or `premium_credit_balances` from the client.
 
 ---
 

@@ -29,7 +29,7 @@ export default function HomePage() {
             isProcessing={home.isProcessing}
             chatMode={home.chatMode}
             setChatMode={home.setChatMode}
-            isFreeTier={home.isFreeTier}
+            premiumLocked={home.premiumLocked}
             recents={home.recents}
             currChatId={home.currChatId}
             openMenuId={home.openMenuId}

@@ -1,4 +1,4 @@
-import type { CreditPeriod, UsageSnapshot } from "./types";
+import type { CreditPeriod, CreditWallet, UsageSnapshot } from "./types";
 
 export const BILLING_SETTINGS_HREF = "/pages/home?settings=billing";
 
@@ -8,6 +8,7 @@ export type InsufficientCreditsBody = {
   remaining: number;
   limit: number;
   resetsAt: string;
+  wallet: CreditWallet;
 };
 
 export function formatCreditReset(
@@ -58,6 +59,11 @@ export function getInsufficientCreditsInfo(
     return null;
   }
 
+  const wallet =
+    record.wallet === "premium" || record.wallet === "monthly" || record.wallet === "daily"
+      ? record.wallet
+      : "daily";
+
   return {
     error:
       typeof record.error === "string" ? record.error : "Insufficient credits",
@@ -65,6 +71,7 @@ export function getInsufficientCreditsInfo(
     remaining: typeof record.remaining === "number" ? record.remaining : 0,
     limit: typeof record.limit === "number" ? record.limit : 0,
     resetsAt: typeof record.resetsAt === "string" ? record.resetsAt : "",
+    wallet,
   };
 }
 
@@ -75,8 +82,15 @@ export function formatInsufficientCreditsMessage(
   const period = creditPeriodForTier(tier);
   const reset = formatCreditReset(info.resetsAt, period);
 
+  if (info.wallet === "premium") {
+    if (period === "day") {
+      return "You've used all premium credits. Upgrade to Pro for 1,200 premium credits a month.";
+    }
+    return `You've used all premium credits. Monthly credits reset ${reset}.`;
+  }
+
   if (period === "day") {
-    return `You've used all ${info.limit} free credits for today. Upgrade to Pro for a higher monthly limit. Resets ${reset}.`;
+    return `You've used all ${info.limit} free chat credits for today. Upgrade to Pro for a higher monthly limit. Resets ${reset}.`;
   }
 
   return `Monthly cap reached, resets ${reset}.`;

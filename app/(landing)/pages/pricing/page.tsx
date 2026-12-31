@@ -112,11 +112,15 @@ export default function PricingPage() {
                       </li>
                       <li className="flex items-center gap-3">
                         <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
-                        <span>Image generation</span>
+                        <span>Image generation with premium credits</span>
                       </li>
                       <li className="flex items-center gap-3">
                         <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
-                        <span>20 credits per day</span>
+                        <span>20 chat credits per day</span>
+                      </li>
+                      <li className="flex items-center gap-3">
+                        <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
+                        <span>500 premium credits on first signup</span>
                       </li>
                       <li className="flex items-center gap-3">
                         <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
@@ -183,7 +187,7 @@ export default function PricingPage() {
                       </li>
                       <li className="flex items-center gap-3">
                         <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
-                        <span>1,200 credits per month</span>
+                        <span>1,200 premium credits per month</span>
                       </li>
                       <li className="flex items-center gap-3">
                         <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
