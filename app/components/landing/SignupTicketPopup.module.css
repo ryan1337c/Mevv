@@ -1,0 +1,77 @@
+/* The ticket image already contains this button; the overlay covers it, including its bottom shadow. */
+.claim {
+  position: absolute;
+  left: 66.63%;
+  top: 84.03%;
+  width: 30.30%;
+  height: 9.70%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25cqw;
+  border-radius: 999px;
+  rotate: -1.7deg;
+  background: #ed6b44;
+  color: #fff;
+  font-size: 2.35cqw;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 0.72cqw 0 #c53c17;
+  animation: claimPulse 1.6s ease-in-out infinite;
+}
+
+.dark {
+  left: 66.64%;
+  top: 83.68%;
+  width: 30.10%;
+  height: 9.65%;
+  rotate: -1.8deg;
+  background: #6467f2;
+  color: #f3e5ff;
+  box-shadow: 0 0.95cqw 0 #2d358a;
+}
+
+@keyframes claimPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.045);
+    filter: brightness(1.08);
+  }
+}
+
+.arrow {
+  flex: none;
+  width: 3.09cqw;
+  height: 1.64cqw;
+  transition: width 0.25s ease;
+}
+
+.claim:hover .arrow {
+  width: 4.73cqw;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .claim {
+    animation: none;
+  }
+  .arrow {
+    transition: none;
+  }
+}
+
+.tabPulse {
+  animation: claimPulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabPulse {
+    animation: none;
+  }
+}
