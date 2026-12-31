@@ -183,7 +183,7 @@ export default function PricingPage() {
                       </li>
                       <li className="flex items-center gap-3">
                         <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />
-                        <span>2,500 credits per month</span>
+                        <span>1,200 credits per month</span>
                       </li>
                       <li className="flex items-center gap-3">
                         <FaCheckCircle className="text-[#EE6B44] flex-shrink-0 dark:text-emerald-500" />

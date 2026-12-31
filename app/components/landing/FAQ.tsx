@@ -23,7 +23,7 @@ const CATEGORIES: Category[] = [
       },
       {
         q: "What's the difference between the free and paid plans?",
-        a: 'Free gives you chat and image generation with 20 credits a day. Pro is $5 CAD a month and adds Resume Tailor, quiz generation and flashcard generation, plus 2,500 credits a month.',
+        a: 'Free gives you chat and image generation with 20 credits a day. Pro is $5 CAD a month and adds Resume Tailor, quiz generation and flashcard generation, plus 1,200 credits a month.',
       },
       {
         q: 'Can I cancel or change my plan anytime?',

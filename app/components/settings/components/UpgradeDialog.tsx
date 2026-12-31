@@ -50,7 +50,7 @@ export default function UpgradeDialog({
           </h3>
           <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
             Unlock Resume Tailor, quiz generation, and flashcard generation,
-            plus 2,500 credits a month.
+            plus 1,200 credits a month.
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">

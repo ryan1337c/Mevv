@@ -164,9 +164,9 @@ INSERT INTO public.plan_features (tier, feature_key, boolean_value, integer_valu
 
 ### 5. `credit_usage`
 
-One row per user per UTC period. Free users use a daily key (`YYYY-MM-DD`, limit 20). Pro and Enterprise use a monthly key (`YYYY-MM`, limit 2500). Periods are calendar UTC, not Stripe billing dates.
+One row per user per UTC period. Free users use a daily key (`YYYY-MM-DD`, limit 20). Pro and Enterprise use a monthly key (`YYYY-MM`, limit 1200). Periods are calendar UTC, not Stripe billing dates.
 
-The **limit is not stored on the row**. Pass the current tier’s limit at consume time so a Free→Pro upgrade starts a new monthly key with 2500 (daily Free usage is not carried over). A Pro→Free downgrade starts a new daily key; leftover Pro monthly credits do not apply.
+The **limit is not stored on the row**. Pass the current tier’s limit at consume time so a Free→Pro upgrade starts a new monthly key with 1200 (daily Free usage is not carried over). A Pro→Free downgrade starts a new daily key; leftover Pro monthly credits do not apply.
 
 ```sql
 CREATE TABLE public.credit_usage (

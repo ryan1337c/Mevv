@@ -13,7 +13,7 @@ export const FREE: CreditPolicy = {
   contextWindow: MAX_CONTEXT_CHARS,
 };
 export const PRO: CreditPolicy = {
-  limit: 2500,
+  limit: 1200,
   period: "month",
   contextWindow: MAX_CONTEXT_CHARS,
 };
