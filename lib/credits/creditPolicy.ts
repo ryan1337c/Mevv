@@ -32,6 +32,7 @@ export function getContextWindow(tier: string): number {
   return getCreditPolicy(tier).contextWindow;
 }
 
+/** Calendar keys. Paid tiers use this only when no Stripe billing window is stored. */
 export function getPeriodKey(tier: string, now: Date = new Date()): string {
   const iso = now.toISOString();
   return getCreditPolicy(tier).period === "day"

@@ -16,18 +16,21 @@ export function formatCreditReset(
 ): string {
   const date = new Date(resetsAt);
   if (Number.isNaN(date.getTime())) {
-    return period === "day" ? "today 00:00 UTC" : "1st of next month UTC";
+    return period === "day" ? "today 00:00 UTC" : "your next billing date";
   }
 
   if (period === "day") {
     return "today 00:00 UTC";
   }
 
-  const month = date.toLocaleString("en-US", {
-    month: "long",
+  return `${date.toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
     timeZone: "UTC",
-  });
-  return `1st of ${month} UTC`;
+  })} UTC`;
 }
 
 export function creditPeriodForTier(

@@ -164,7 +164,7 @@ INSERT INTO public.plan_features (tier, feature_key, boolean_value, integer_valu
 
 ### 5. `credit_usage`
 
-One row per user per UTC period. Free users use a daily key (`YYYY-MM-DD`, limit 20). Pro and Enterprise use a monthly key (`YYYY-MM`, limit 1200). Periods are calendar UTC, not Stripe billing dates.
+One row per user per credit period. Free users use a daily key (`YYYY-MM-DD`, limit 20). Pro and Enterprise use a monthly key taken from the Stripe billing anniversary (the ISO start of the current credit window, limit 1200). Yearly subscriptions still refill every month from that same anniversary. If a paid user has no stored subscription period, the key falls back to the calendar month (`YYYY-MM`).
 
 The **limit is not stored on the row**. Pass the current tier’s limit at consume time so a Free→Pro upgrade starts a new monthly key with 1200 (daily Free usage is not carried over). A Pro→Free downgrade starts a new daily key; leftover Pro monthly credits do not apply.
 
@@ -172,7 +172,7 @@ The **limit is not stored on the row**. Pass the current tier’s limit at consu
 CREATE TABLE public.credit_usage (
   user_id uuid NOT NULL
     REFERENCES auth.users(id) ON DELETE CASCADE,
-  period_key text NOT NULL,          -- 'YYYY-MM-DD' (free) or 'YYYY-MM' (pro/enterprise)
+  period_key text NOT NULL,          -- 'YYYY-MM-DD' (free) or billing-window ISO start (pro/enterprise)
   credits_used int NOT NULL DEFAULT 0 CHECK (credits_used >= 0),
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, period_key)

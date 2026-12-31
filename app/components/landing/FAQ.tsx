@@ -15,7 +15,7 @@ const CATEGORIES: Category[] = [
     items: [
       {
         q: 'Is Mevv free to use? How do credits work?',
-        a: 'Yes. You get 20 free credits every day, no card needed. A chat message costs 1 to 3 credits depending on length, and an image costs 8. Free credits reset daily at midnight UTC. Pro credits reset on the 1st of each month.',
+        a: 'Yes. You get 20 free credits every day, no card needed. A chat message costs 1 to 3 credits depending on length, and an image costs 8. Free credits reset daily at midnight UTC. Pro credits reset each month on your billing date.',
       },
       {
         q: 'How many credits does each task cost?',
@@ -31,7 +31,7 @@ const CATEGORIES: Category[] = [
       },
       {
         q: 'Do unused credits roll over?',
-        a: "No. Free credits reset every day and Pro credits reset on the 1st of each month, so unused ones don't carry over.",
+        a: "No. Free credits reset every day and Pro credits reset each month on your billing date, so unused ones don't carry over.",
       },
       {
         q: 'Do I get credits back if a request fails?',

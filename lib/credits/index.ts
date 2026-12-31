@@ -23,6 +23,14 @@ export {
   type ICreditLedger,
 } from "./creditLedger";
 export {
+  creditWindowForBilling,
+  monthAnniversary,
+  monthlyWindowContaining,
+  type CreditWindow,
+  type StoredBillingPeriod,
+} from "./billingAnniversary";
+export { loadBillingPeriod } from "./billingPeriod";
+export {
   FREE,
   PRO,
   getContextWindow,

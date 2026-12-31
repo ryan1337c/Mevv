@@ -1,5 +1,11 @@
 import { getEffectiveTier } from "@/lib/requireUser";
 import { supabaseServerClient } from "@/lib/supaBaseServer";
+import {
+  creditWindowForBilling,
+  type CreditWindow,
+  type StoredBillingPeriod,
+} from "./billingAnniversary";
+import { loadBillingPeriod } from "./billingPeriod";
 import { getCreditPolicy, getPeriodKey, getResetsAt } from "./creditPolicy";
 import { creditLedger, type ICreditLedger } from "./creditLedger";
 import { price } from "./creditPricer";
@@ -13,7 +19,35 @@ import {
 export type CreditRuntimeOptions = {
   now?: Date;
   ledger?: ICreditLedger;
+  /** Pass a billing window in tests. `null` skips the subscription lookup. */
+  billingPeriod?: StoredBillingPeriod | null;
 };
+
+async function resolveCreditWindow(
+  userId: string,
+  tier: string,
+  now: Date,
+  billingPeriod: StoredBillingPeriod | null | undefined,
+): Promise<CreditWindow> {
+  const policy = getCreditPolicy(tier);
+  if (policy.period === "day") {
+    return {
+      periodKey: getPeriodKey(tier, now),
+      resetsAt: getResetsAt(tier, now),
+    };
+  }
+
+  const period =
+    billingPeriod === undefined ? await loadBillingPeriod(userId) : billingPeriod;
+  if (!period) {
+    return {
+      periodKey: getPeriodKey(tier, now),
+      resetsAt: getResetsAt(tier, now),
+    };
+  }
+
+  return creditWindowForBilling(period, now);
+}
 
 export async function consumeCredits(
   userId: string,
@@ -25,20 +59,30 @@ export async function consumeCredits(
 
   const tier = await getEffectiveTier(userId, now.getTime());
   const policy = getCreditPolicy(tier);
-  const periodKey = getPeriodKey(tier, now);
+  const window = await resolveCreditWindow(
+    userId,
+    tier,
+    now,
+    options.billingPeriod,
+  );
   const { credits } = price(task);
 
-  const applied = await ledger.consume(userId, periodKey, credits, policy.limit);
+  const applied = await ledger.consume(
+    userId,
+    window.periodKey,
+    credits,
+    policy.limit,
+  );
   if (applied === null) {
-    const used = await ledger.getUsage(userId, periodKey);
+    const used = await ledger.getUsage(userId, window.periodKey);
     throw new InsufficientCreditsError(
       Math.max(0, policy.limit - used),
       policy.limit,
-      getResetsAt(tier, now).toISOString(),
+      window.resetsAt.toISOString(),
     );
   }
 
-  return { userId, periodKey, credits };
+  return { userId, periodKey: window.periodKey, credits };
 }
 
 export async function refundCredits(
@@ -98,15 +142,20 @@ export async function getUsageSnapshot(
 
   const tier = await getEffectiveTier(userId, now.getTime());
   const policy = getCreditPolicy(tier);
-  const periodKey = getPeriodKey(tier, now);
-  const used = await ledger.getUsage(userId, periodKey);
+  const window = await resolveCreditWindow(
+    userId,
+    tier,
+    now,
+    options.billingPeriod,
+  );
+  const used = await ledger.getUsage(userId, window.periodKey);
 
   return {
     used,
     limit: policy.limit,
     remaining: Math.max(0, policy.limit - used),
-    periodKey,
-    resetsAt: getResetsAt(tier, now).toISOString(),
+    periodKey: window.periodKey,
+    resetsAt: window.resetsAt.toISOString(),
     period: policy.period,
   };
 }
