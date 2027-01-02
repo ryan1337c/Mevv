@@ -153,8 +153,8 @@ export default function Home() {
                 )}
                 <video
                   ref={videoRef}
-                  src="/OmniDemoHero-720.mp4"
-                  poster="/omniDemoPoster.png"
+                  src="/mevv_demo_land.mp4"
+                  poster="/mevvDemoPoster.jpg"
                   preload="none"
                   playsInline
                   controls={isPlaying}
